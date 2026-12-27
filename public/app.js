@@ -27,6 +27,49 @@
   let onlyFavorites = false;
   let toastTimer;
 
+  function toLocalDateValue(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function addDays(dateValue, days) {
+    const date = new Date(`${dateValue}T12:00:00`);
+    date.setDate(date.getDate() + days);
+    return toLocalDateValue(date);
+  }
+
+  const today = toLocalDateValue(new Date());
+  checkin.min = today;
+  checkout.min = today;
+  $('#booking-checkin').min = today;
+  $('#booking-checkout').min = today;
+  $('#current-year').textContent = String(new Date().getFullYear());
+
+  function syncSearchDateLimits() {
+    if (checkin.value) {
+      checkout.min = addDays(checkin.value, 1);
+      if (checkout.value && checkout.value <= checkin.value) checkout.value = '';
+    } else {
+      checkout.min = today;
+    }
+  }
+
+  function syncBookingDateLimits() {
+    const bookingCheckin = $('#booking-checkin');
+    const bookingCheckout = $('#booking-checkout');
+    if (bookingCheckin.value) {
+      bookingCheckout.min = addDays(bookingCheckin.value, 1);
+      if (bookingCheckout.value && bookingCheckout.value <= bookingCheckin.value) bookingCheckout.value = '';
+    } else {
+      bookingCheckout.min = today;
+    }
+  }
+
+  checkin.addEventListener('change', syncSearchDateLimits);
+  $('#booking-checkin').addEventListener('change', syncBookingDateLimits);
+
   if (config.url && config.anonKey && supabaseLib?.createClient) {
     client = supabaseLib.createClient(config.url, config.anonKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -121,6 +164,7 @@
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (Boolean(checkin.value) !== Boolean(checkout.value)) return notify('اختر تاريخ الوصول والمغادرة معًا');
+    if (checkin.value && checkin.value < today) return notify('اختر تاريخ وصول اليوم أو بعده');
     if (checkin.value && checkout.value <= checkin.value) return notify('يجب أن يكون تاريخ المغادرة بعد تاريخ الوصول');
     render();
     if (checkin.value) notify('التواريخ للتصفية فقط؛ لا يوجد تحقق من التوفر');
@@ -216,6 +260,7 @@
     $('#booking-checkin').value = checkin.value;
     $('#booking-checkout').value = checkout.value;
     $('#booking-guests').value = String(Math.min(Number(guestsSelect.value || 1), selectedStay.guests));
+    syncBookingDateLimits();
     $('#booking-dialog').showModal();
   });
 
@@ -225,6 +270,7 @@
     const arrival = $('#booking-checkin').value;
     const departure = $('#booking-checkout').value;
     const guestCount = Number($('#booking-guests').value);
+    if (arrival < today) return notify('اختر تاريخ وصول اليوم أو بعده');
     if (departure <= arrival) return notify('يجب أن يكون تاريخ المغادرة بعد تاريخ الوصول');
     if (guestCount > selectedStay.guests) return notify('عدد الضيوف يتجاوز السعة الموضحة للمكان');
     const button = $('#submit-booking');
