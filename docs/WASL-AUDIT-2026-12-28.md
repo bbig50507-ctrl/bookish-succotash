@@ -33,3 +33,29 @@ Branch: integration/wasl-dar-unified-platform
 
 ## Explicit safety boundary
 No production connection, data read/write, migration, secret change, permission change, deployment, publication, merge to `main`, or real payment is authorized by this audit. Any such action requires separate explicit approval after showing its exact target and side effects.
+
+
+## Supabase changelog review (user-provided, 2026-12-28)
+
+### Adopt now
+- Keep the current Node.js API; do not add ASP.NET Core packages unless the backend is deliberately migrated to .NET.
+- Verify Supabase access tokens server-side using the supported Auth verification flow; derive user identity only from the verified token, never request-body `user_id`.
+- For user-scoped database operations, forward the verified user's JWT through a user-scoped Supabase client so Postgres RLS applies. Keep service-role access isolated to trusted server-side jobs with explicit authorization.
+- Add regression tests proving cross-user reads/writes are denied by RLS and ownership checks.
+- Use scoped access tokens for management/integration credentials, restricted to required projects and permissions; store secrets server-side only.
+
+### Adopt with conditions
+- Realtime Replay (72-hour retention, up to 100 replayed messages per joining client) may help recover transient UI/event updates, but it is not a durable job queue, audit log, or source of truth. Persist critical task state and events in Postgres.
+- Storage object versioning/lifecycle policies are alpha per supplied changelog; evaluate on a disposable bucket before relying on them for recovery.
+- Supabase.Typegen is relevant only if a C#/.NET service is introduced; it is not a replacement for type generation in the current Node.js stack.
+- Review the `http` extension schema placement and pg_net grants before any extension migration or upgrade. Do not assume existing installations are changed identically to new installations.
+- Replace deprecated per-project Auth/PostgREST Metrics API scraping before the stated early-2027 to 2027-03-01 removal window; validate the exact project endpoint and current replacement before implementation.
+- Ensure any custom Storage signed URL token includes a valid expiration claim.
+
+### Tooling and release safety
+- Pin the Supabase CLI major version in CI and validate CLI v3 behavior locally; hosted changes must remain explicitly gated and confirmed.
+- Do not adopt the Terraform provider beta for production infrastructure management without a separate risk review.
+- Review GitHub fork/PR preview protections and workflow permissions; do not expose secrets to untrusted fork workflows.
+
+### Scope note
+This section is an architecture decision based on the changelog text supplied in the conversation. No Supabase project was connected, no hosted configuration was changed, and no migration/deployment was run.
