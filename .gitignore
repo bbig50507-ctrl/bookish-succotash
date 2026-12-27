@@ -37,7 +37,6 @@ google-services.json
 node_modules/
 server/node_modules/
 npm-debug.log*
-package-lock.json
 
 # Local environment and secrets
 .env
