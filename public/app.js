@@ -300,6 +300,28 @@
     }
   });
 
+  // Progressive Web App installation is offered only when the browser supports it.
+  let deferredInstallPrompt = null;
+  const installButton = $('#install-app');
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installButton.hidden = false;
+  });
+  installButton.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installButton.hidden = true;
+    if (choice?.outcome === 'accepted') notify('بدأ تثبيت WASL على جهازك');
+  });
+  window.addEventListener('appinstalled', () => {
+    installButton.hidden = true;
+    deferredInstallPrompt = null;
+    notify('تم تثبيت WASL بنجاح');
+  });
+
   loadAuthState().catch(() => notify('تعذّر تحميل حالة الحساب'));
   updateAccountButton();
   render();
