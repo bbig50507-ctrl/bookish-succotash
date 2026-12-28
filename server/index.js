@@ -8,14 +8,15 @@ dotenv.config({ path: '../.env' });
 const app = express();
 const PORT = process.env.PORT || 3000;
 const SUPABASE_URL = process.env.SUPABASE_URL;
-const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
 
-if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
-  throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be configured on the server.');
+if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+  throw new Error('SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY must be configured on the server.');
 }
 
-// Privileged client is server-only. Never expose SERVICE_ROLE_KEY to browser code.
-const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+// Identity is verified with the publishable key. Protected requests use a separate
+// user-scoped client so Postgres RLS is enforced; no service-role key is used here.
+const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 
@@ -56,11 +57,15 @@ async function requireAuth(req, res, next) {
   if (!match) return res.status(401).json({ error: 'Authentication required' });
 
   try {
-    const { data, error } = await supabase.auth.getUser(match[1]);
+    const { data, error } = await supabaseAuth.auth.getUser(match[1]);
     if (error || !data?.user?.id) {
       return res.status(401).json({ error: 'Invalid or expired session' });
     }
     req.authUser = data.user;
+    req.supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      global: { headers: { Authorization: `Bearer ${match[1]}` } },
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
     return next();
   } catch (error) {
     log('WARN', 'Authentication verification failed', error.message);
@@ -100,10 +105,10 @@ app.post('/api/bookings', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Invalid customer note' });
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await req.supabase
       .from('bookings')
       .insert([{
-        user_id: req.authUser.id,
+        guest_id: req.authUser.id,
         property_ref: property_ref.trim(),
         check_in,
         check_out,
@@ -111,7 +116,7 @@ app.post('/api/bookings', requireAuth, async (req, res) => {
         customer_note: customer_note?.trim() || null,
         status: 'pending_review',
       }])
-      .select('id, user_id, property_ref, check_in, check_out, guest_count, status, created_at')
+      .select('id, guest_id, property_ref, check_in, check_out, guest_count, status, created_at')
       .single();
 
     if (error) {
@@ -136,7 +141,7 @@ app.get('/api/bookings/:id', requireAuth, async (req, res) => {
       .from('bookings')
       .select('id, user_id, property_ref, check_in, check_out, guest_count, status, created_at')
       .eq('id', req.params.id)
-      .eq('user_id', req.authUser.id)
+      .eq('guest_id', req.authUser.id)
       .maybeSingle();
 
     if (error) {
