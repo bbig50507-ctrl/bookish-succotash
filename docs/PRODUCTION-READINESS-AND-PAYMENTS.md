@@ -65,10 +65,19 @@ Status: planning only. This document does not enable live payments, create provi
 - Obtain owner approval for the exact provider, legal entity, currency, live environment, and first live transaction.
 - Enable live mode only after all gates pass.
 
+## Work completed in the isolated branch
+
+- `server/index.js` now requires a Supabase Auth bearer token for booking create/read routes and verifies it with `auth.getUser(token)`.
+- Booking creation derives `user_id` from the verified user; client-supplied IDs and the hard-coded demo identity are no longer used.
+- Booking reads are scoped to the authenticated user's own `user_id`.
+- Unreviewed task-event and debug-task routes are disabled rather than exposing records without an ownership model.
+- Added a strict configured CORS origin allowlist, a JSON body size limit, basic security headers, and generic client-facing server errors.
+- These code changes have not yet been run against a real Supabase schema or exercised by automated integration tests. They are a security improvement, not a production certification.
+
 ## Immediate next work
 
 1. Keep the PWA and UI in preview only.
-2. Fix authentication and authorization before enabling bookings.
-3. Obtain access to the intended non-production Supabase project and inspect its schema/RLS.
-4. Confirm the legal entity and country for merchant onboarding before choosing a payment provider.
-5. Implement a provider-neutral payment interface and sandbox adapter only after the above choices are verified.
+2. Obtain access to the intended non-production Supabase project; inspect the actual `bookings` schema, RLS, grants, and policies. Confirm the schema matches the fields used by the API.
+3. Add automated tests for missing/invalid JWT, user A reading user B's booking, invalid date ranges, and booking creation.
+4. Confirm the incorporation country, registered legal name, business type, beneficial owners, and receiving bank country before selecting a provider.
+5. Implement a provider-neutral payment interface and sandbox adapter only after merchant eligibility and database design are verified.
