@@ -59,3 +59,15 @@ No production connection, data read/write, migration, secret change, permission 
 
 ### Scope note
 This section is an architecture decision based on the changelog text supplied in the conversation. No Supabase project was connected, no hosted configuration was changed, and no migration/deployment was run.
+
+
+## Follow-up source verification (2026-12-28)
+
+- Connected Supabase project listing returned an empty project list; no hosted schema or policies were inspected.
+- The canonical core migration uses `bookings.guest_id`, not `bookings.user_id`. The booking API was aligned to `guest_id` to remove that source-level schema mismatch.
+- The booking API now verifies the bearer token with Supabase Auth, then uses a publishable-key client carrying the user's JWT for booking reads/writes. This makes the request subject to database grants and RLS instead of using the service-role client for normal booking routes.
+- Booking creation now requires `guest_count` and validates it against the core schema range.
+- A provider-neutral payment readiness document was added at `docs/BOOKING-API-AND-PAYMENTS-READINESS.md`.
+- These source changes have not been tested against a connected database or through end-to-end tests. The migration remains unexecuted and no live payment integration exists.
+- The historical `supabase-schema.sql`, `server/test-flow.js`, and `server/monitor.js` still need a separate compatibility review before they are used; do not run them against production.
+- No merge, deployment, database migration, paid upgrade, merchant onboarding, or live transaction was performed.
