@@ -1,4 +1,5 @@
-public.bookingshttps://stackblitz.com/~/github.com/bbig50507-ctrl/bookish-succotash/pull/3-- Supabase schema for booking review + Claude worker.
+-- Recovered from the historical booking-schema PR; this file is not a production migration.
+-- Supabase schema for booking review + Claude worker.
 -- Review in a disposable Supabase project before applying to production.
 -- pg_net is intentionally configured in the `extensions` schema below.
 
