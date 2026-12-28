@@ -71,3 +71,5 @@ This section is an architecture decision based on the changelog text supplied in
 - These source changes have not been tested against a connected database or through end-to-end tests. The migration remains unexecuted and no live payment integration exists.
 - The historical `supabase-schema.sql`, `server/test-flow.js`, and `server/monitor.js` still need a separate compatibility review before they are used; do not run them against production.
 - No merge, deployment, database migration, paid upgrade, merchant onboarding, or live transaction was performed.
+
+- Latest GitHub status inspection for the audit commit returned two Vercel status contexts in `pending` state and no GitHub Actions workflow runs. This is not evidence of a successful build or a production release; inspect the Vercel project/environment before treating any preview as available.
