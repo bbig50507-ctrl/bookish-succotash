@@ -3,7 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f7f7f2" />
+    <meta name="theme-color" content="#173d65" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/wasl-icon.svg" type="image/svg+xml" />
     <meta name="description" content="دار من WASL — منصة تجريبية لاكتشاف أماكن الإقامة والعقارات." />
     <title>دار | اكتشف مكان إقامتك — WASL</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -86,5 +88,14 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="supabase-config.js" defer></script>
     <script src="app.js" defer></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch((error) => {
+            console.warn("WASL offline support could not be enabled:", error);
+          });
+        });
+      }
+    </script>
   </body>
 </html>
