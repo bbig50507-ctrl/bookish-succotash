@@ -2,6 +2,11 @@
 
 Status: planning only. This document does not enable live payments, create provider accounts, or authorize charges.
 
+## Legal-entity decision
+
+- Owner decision: the payment-receiving entity will be an international company outside Algeria.
+- The incorporation country, legal name, business registration, beneficial owners, and bank account country are not yet specified or verified. Therefore no payment provider has been selected and no live merchant onboarding has started.
+
 ## Release policy
 
 - Keep all work on `integration/wasl-dar-unified-platform` until reviewed.
