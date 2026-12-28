@@ -96,8 +96,7 @@ app.post('/api/bookings', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Invalid booking dates' });
     }
 
-    if (guest_count !== undefined &&
-        (!Number.isInteger(guest_count) || guest_count < 1 || guest_count > 30)) {
+    if (!Number.isInteger(guest_count) || guest_count < 1 || guest_count > 100) {
       return res.status(400).json({ error: 'Invalid guest count' });
     }
     if (customer_note !== undefined &&
@@ -112,7 +111,7 @@ app.post('/api/bookings', requireAuth, async (req, res) => {
         property_ref: property_ref.trim(),
         check_in,
         check_out,
-        guest_count: guest_count ?? null,
+        guest_count,
         customer_note: customer_note?.trim() || null,
         status: 'pending_review',
       }])
@@ -137,9 +136,9 @@ app.post('/api/bookings', requireAuth, async (req, res) => {
 // A user can only retrieve their own booking.
 app.get('/api/bookings/:id', requireAuth, async (req, res) => {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await req.supabase
       .from('bookings')
-      .select('id, user_id, property_ref, check_in, check_out, guest_count, status, created_at')
+      .select('id, guest_id, property_ref, check_in, check_out, guest_count, status, created_at')
       .eq('id', req.params.id)
       .eq('guest_id', req.authUser.id)
       .maybeSingle();
