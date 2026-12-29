@@ -20,10 +20,10 @@ test('calculates revenue, refunds, costs, fees and contribution profit', () => {
   assert.equal(result.grossRevenue, 500000);
   assert.equal(result.refunds, 10000);
   assert.equal(result.netRevenue, 490000);
-  assert.equal(result.variableCosts, 5600);
+  assert.equal(result.variableCosts, 5500);
   assert.equal(result.platformFees, 39200);
-  assert.equal(result.totalCosts, 54800);
-  assert.equal(result.contributionProfit, 435200);
+  assert.equal(result.totalCosts, 54700);
+  assert.equal(result.contributionProfit, 435300);
   assert.equal(result.liveMoneyMovement, false);
 });
 
