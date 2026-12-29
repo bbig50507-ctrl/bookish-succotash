@@ -84,3 +84,9 @@ No reliable current spend, subscription plan, usage balance, or projected operat
 - Firebase Console, Anthropic Console, Vercel account, OKX, Bybit, or Manus account state.
 - Render services/databases, because the user must first confirm which listed workspace to inspect.
 - Supabase tables/migrations/functions, because no projects were returned by the connected Supabase account.
+
+## Additional Firebase implementation evidence
+
+A source inspection confirmed that `global-real-estate-ai/src/firebase.js` contains a Firebase SDK adapter. It initializes Firebase only when the required Vite environment values are present, exposes Auth/Firestore/Functions helpers, and initializes App Check when its site key is configured. The adapter does not contain the actual environment values, so a configured Firebase project is still unverified.
+
+The repository also contains `.github/workflows/deploy.yml`. It runs verification on pushes to `main` and manual dispatch; the deploy job is gated by repository variable `FIREBASE_DEPLOY_ENABLED == 'true'` and checks required Firebase secrets before deploying Hosting, Functions, Firestore rules, and Storage rules. The workflow's existence is verified, but the gate value, secret presence, workflow run history, and deployment state were not inspected.
