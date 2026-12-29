@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
     .order("created_at", { ascending: false });
 
   if (propertyError) return reply(500, { error: "property_verification_lookup_failed" });
-  const latestPropertyCheckByType = new Map<string, (typeof propertyChecks)[number]>();
+  const latestPropertyCheckByType = new Map<string, { check_type: string; status: string; expires_at: string | null }>();
   for (const check of propertyChecks ?? []) {
     if (!latestPropertyCheckByType.has(check.check_type)) {
       latestPropertyCheckByType.set(check.check_type, check);
