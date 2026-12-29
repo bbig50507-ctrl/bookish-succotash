@@ -100,12 +100,9 @@ create policy "Booking participants read request"
   to authenticated
   using (auth.uid() = tenant_user_id or auth.uid() = owner_user_id);
 
--- Tenant may create a request only for themselves. Server-side code must still
--- validate listing ownership, identity status, and property verification.
-create policy "Tenant creates own booking request"
-  on public.dar_booking_requests for insert
-  to authenticated
-  with check (auth.uid() = tenant_user_id);
+-- No direct client inserts or updates. A trusted Edge Function must validate
+-- listing ownership, owner identity, tenant identity, and property checks,
+-- then write using the service role after enforcing rate limits and idempotency.
 
 -- No user-facing policies are granted for audit events.
 -- No client-side update/delete policies are granted on verification records.
