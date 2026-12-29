@@ -13,12 +13,11 @@ echo "   npm run dev (in server/)"
 echo ""
 
 echo -e "${BLUE}2️⃣ In another terminal, start Frontend (port 8000)${NC}"
-echo "   cd public"
-echo "   python3 -m http.server 8000"
+echo "   python3 -m http.server 8000 --directory public"
 echo ""
 
 echo -e "${BLUE}3️⃣ To test the complete flow:${NC}"
-echo "   npm run test:flow (in server/)"
+echo "   npm run test:agent-core (in server/)"
 echo ""
 
 echo -e "${BLUE}4️⃣ To monitor system health:${NC}"

@@ -17,10 +17,27 @@
 - **DAR:** منتج العقارات والإقامات والحجوزات.
 
 ## المعاينة المحلية
+لا يمكن تشغيل خادم API بدون إعداد متغيرات Supabase في ملف `.env` في جذر المستودع.
+
 ```bash
+# الطرفية الأولى: واجهة الموقع
 python3 -m http.server 8000 --directory public
+
+# الطرفية الثانية: خادم API
+npm --prefix server install
+cp .env.example .env
+# عدّل .env واضبط SUPABASE_URL وSUPABASE_PUBLISHABLE_KEY
+npm --prefix server run dev
 ```
-ثم افتح http://localhost:8000.
+ثم افتح http://localhost:8000. يمكن التحقق من الخادم عبر `curl http://localhost:3000/health`.
+
+لاختبار منطق مدير الوكلاء المنفذ داخل المستودع دون الاتصال بقاعدة بعيدة:
+
+```bash
+npm --prefix server run test:agent-core
+```
+
+يتطلب `test:flow` و`monitor` قاعدة Supabase قابلة للوصول ومشغّلة بمفاتيح خدمة؛ هما أدوات تشغيلية تاريخية وليسا اختبارات آلية للـCI ولا يجري تشغيلهما ضد قاعدة بعيدة افتراضيًا. راجع `docs/WASL-DEV-SETUP.md` قبل استخدامهما.
 
 ## قواعد التطوير
 - استخدم فروعًا معزولة وPull Requests للمراجعة.

@@ -1,26 +1,14 @@
 #!/bin/bash
 
-# Quick test of the entire booking flow
+# Historical integration flow. The API now requires an authenticated Bearer
+# token and this script previously bypassed that requirement by inserting directly
+# in the database. Run only against a disposable project, and never production.
 
-echo "🧪 Testing Complete Booking Flow"
+echo "🧪 Testing Historical Supabase Flow"
+echo ""
+echo "This script requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env."
+echo "It writes test data and must not be used against production."
 echo ""
 
-echo "1️⃣ Creating booking via API..."
-curl -X POST http://localhost:3000/api/bookings \
-  -H "Content-Type: application/json" \
-  -d '{
-    "property_ref": "PROP-TEST-'$(date +%s)'",
-    "check_in": "2026-11-10",
-    "check_out": "2026-11-15",
-    "guest_count": 3,
-    "customer_note": "Test booking from shell script"
-  }' | jq .
-
-echo ""
-echo "2️⃣ Waiting 2 seconds for task creation..."
-sleep 2
-
-echo ""
-echo "3️⃣ Running complete test flow..."
 cd server
-node test-flow.js
+npm run test:flow

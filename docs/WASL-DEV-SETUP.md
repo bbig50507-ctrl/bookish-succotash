@@ -15,6 +15,52 @@ This repository uses a deliberately isolated development workflow. These steps d
 - npm.
 - Docker-compatible container runtime only if you later choose to run the local Supabase stack.
 
+## Run the frontend and API locally
+
+The repository has two local processes:
+
+- the static frontend in `public/`, served on port `8000`
+- the Express API in `server/`, served on port `3000`
+
+From the repository root:
+
+```bash
+cp .env.example .env
+npm --prefix server install
+```
+
+Set at least `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `.env`. Set
+`FRONTEND_URL=http://localhost:8000` for CORS. Do not add
+`SUPABASE_SERVICE_ROLE_KEY` to browser or normal API configuration.
+
+Start the frontend and API in separate terminals:
+
+```bash
+python3 -m http.server 8000 --directory public
+```
+
+```bash
+npm --prefix server run dev
+```
+
+The API will not start unless the URL and publishable key are present. Verify
+the process with:
+
+```bash
+curl http://localhost:3000/health
+```
+
+Run the dependency-free agent-core tests with:
+
+```bash
+npm --prefix server run test:agent-core
+```
+
+`npm run test:flow` and `npm run monitor` are external integration/operations
+scripts. They require disposable Supabase data and service-role credentials,
+and `test-flow.js` is historical/demo code that must not be run against a
+hosted or production project.
+
 ## Install the project-scoped Supabase CLI
 
 From the repository root:
