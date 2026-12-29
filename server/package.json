@@ -8,14 +8,16 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "test:flow": "node test-flow.js",
-    "test:agent-core": "node --test agent-core.test.js agent-team.test.js",
+    "test:agent-core": "node --test agent-core.test.js agent-team.test.js wasl-business-engine.test.js",
+    "test:business": "node --test wasl-business-engine.test.js",
     "monitor": "node monitor.js"
   },
   "keywords": [
     "supabase",
     "booking",
     "claude",
-    "agent-manager"
+    "agent-manager",
+    "wasl-business"
   ],
   "author": "PMBNB",
   "license": "MIT",
