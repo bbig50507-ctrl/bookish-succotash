@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
     .from("dar_identity_checks")
     .select("id, status, expires_at")
     .eq("user_id", tenant.id)
-    .order("checked_at", { ascending: false })
+    .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
 
@@ -92,7 +92,7 @@ Deno.serve(async (req: Request) => {
     .from("dar_identity_checks")
     .select("id, status, expires_at")
     .eq("user_id", payload.owner_user_id)
-    .order("checked_at", { ascending: false })
+    .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
 
@@ -109,12 +109,20 @@ Deno.serve(async (req: Request) => {
     .eq("listing_id", payload.listing_id)
     .eq("owner_user_id", payload.owner_user_id)
     .in("check_type", ["ownership", "authorization"])
-    .eq("status", "verified");
+    .order("created_at", { ascending: false });
 
   if (propertyError) return reply(500, { error: "property_verification_lookup_failed" });
-  const propertyVerified = (propertyChecks ?? []).some(
-    (check) => !check.expires_at || new Date(check.expires_at).getTime() > Date.now(),
-  );
+  const latestPropertyCheckByType = new Map<string, (typeof propertyChecks)[number]>();
+  for (const check of propertyChecks ?? []) {
+    if (!latestPropertyCheckByType.has(check.check_type)) {
+      latestPropertyCheckByType.set(check.check_type, check);
+    }
+  }
+  const propertyVerified = ["ownership", "authorization"].some((type) => {
+    const check = latestPropertyCheckByType.get(type);
+    return check?.status === "verified" &&
+      (!check.expires_at || new Date(check.expires_at).getTime() > Date.now());
+  });
   if (!propertyVerified) return reply(403, { error: "property_ownership_or_authorization_required" });
 
   const { data: booking, error: insertError } = await admin
