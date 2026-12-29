@@ -1,10 +1,9 @@
-const CACHE_NAME = 'wasl-shell-v2';
+const CACHE_NAME = 'wasl-shell-v3';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/styles.css',
   '/app.js',
-  '/supabase-config.js',
   '/manifest.webmanifest',
   '/icons/wasl-icon.svg'
 ];
@@ -34,6 +33,7 @@ self.addEventListener('fetch', (event) => {
 
   // Never cache API, authentication, or cross-origin requests.
   if (request.method !== 'GET' || url.origin !== self.location.origin ||
+      url.pathname === '/firebase-config.js' ||
       url.pathname.startsWith('/api/')) return;
 
   if (request.mode === 'navigate') {

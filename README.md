@@ -5,7 +5,7 @@
 ## حالة المستودع
 - الواجهة الحالية نموذج أولي عربي متجاوب للبحث والتصفية وعرض تفاصيل الإقامة.
 - بيانات العقارات والأسعار في الواجهة تجريبية.
-- إعداد Supabase في public/supabase-config.js غير مكتمل حاليًا؛ لا تعتبر المصادقة أو الحجوزات متاحة للاستخدام الحقيقي.
+- واجهة DAR تستخدم Firebase Authentication وCloud Firestore بعد إعداد `public/firebase-config.js` ونشر قواعد `firestore.rules`. لا تعتبر الحسابات أو الحجوزات جاهزة للإنتاج قبل اختبار إعداد Firebase والقواعد.
 - لا توجد مدفوعات حقيقية مفعلة ضمن هذا الفرع.
 - مخطط SQL الحالي يحتاج تصحيحًا ومراجعة أمنية؛ لا تطبّقه على أي قاعدة بعيدة.
 - الخادم يتحقق الآن من Bearer token ويستخدم عميل Supabase مرتبطًا برمز المستخدم لتطبيق RLS على مسارات الحجوزات؛ التغيير لم يُختبر بعد على قاعدة متصلة ولا يُعد اعتمادًا للإنتاج.
@@ -29,6 +29,8 @@ python3 -m http.server 8000 --directory public
 - لا تنشر ولا تدمج إلى main ولا تغيّر الإنتاج ولا تنفذ مدفوعات حقيقية دون موافقة صريحة منفصلة من مالك المشروع.
 
 راجع docs/WASL-ARCHITECTURE-AND-DAR-INTEGRATION.md وخطة الوكيل الذكي في docs/AGENT-MANAGER-EXECUTION-PLAN.md.
+
+لإعداد Firebase الخاص بواجهة DAR ومخطط مجموعاتها، راجع `docs/FIREBASE-SETUP.md`. تبقى تكاملات الخادم ووكلاء WASL المستقلة على Supabase.
 
 ## تطبيق WASL القابل للتثبيت (PWA)
 - ملفات PWA موجودة في `public/manifest.webmanifest` و`public/sw.js` مع أيقونة `public/icons/wasl-icon.svg`.
