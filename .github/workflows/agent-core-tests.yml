@@ -8,6 +8,8 @@ on:
       - "server/agent-core.test.js"
       - "server/agent-team.js"
       - "server/agent-team.test.js"
+      - "server/wasl-business-engine.js"
+      - "server/wasl-business-engine.test.js"
       - "server/package.json"
       - ".github/workflows/agent-core-tests.yml"
   workflow_dispatch:
@@ -28,5 +30,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run manager and agent policy tests
-        run: node --test agent-core.test.js agent-team.test.js
+      - name: Run manager, agent policy, and business engine tests
+        run: node --test agent-core.test.js agent-team.test.js wasl-business-engine.test.js
