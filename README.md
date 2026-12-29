@@ -1,86 +1,29 @@
-# 🏠 منصة العقارات والحجوزات
+# Dar — منصة العقارات والحجوزات
 
-منصة احترافية لإدارة العقارات والحجوزات مع نظام دفع متكامل عبر **Supabase** و **USDT**.
+Dar is being developed as a global property marketplace and booking platform. The current branch contains an Arabic-first front-end prototype and the first draft of the trust, identity, and booking workflow.
 
-## ✨ الميزات الرئيسية
+## Start here
 
-✅ **نظام تسجيل الدخول** آمن (Sign Up / Login)  
-✅ **رفع إثبات الدفع** مع صور واضحة  
-✅ **لوحة تحكم المسؤول** لإدارة الدفعات  
-✅ **تحديثات فورية** للحالات  
-✅ **واجهة بالعربية** بشكل أساسي  
-✅ **أمان عالي** مع متغيرات البيئة  
+**[Open the ordered Dar System Map](docs/DAR_SYSTEM_MAP.md)**
 
-## 🚀 البدء السريع
+The system map links every key project file in build order and explains how the UI, Supabase Auth, Edge Functions, and database are intended to work together.
 
-### المتطلبات
-- Node.js 14+
-- npm أو yarn
-- حساب Supabase (مجاني)
+## Current development status
 
-### التثبيت
+- Front-end prototype: `public/app.js`, `public/styles.css`
+- Supabase browser configuration placeholder: `public/supabase-config.js`
+- Agent task contract: `agent/task.schema.json`
+- Trust Passport and biometric identity specifications: `docs/DAR_TRUST_PASSPORT.md`, `docs/DAR_BIOMETRIC_ID_VERIFICATION.md`
+- Draft database migrations: `supabase/migrations/`
+- Booking gate Edge Function: `supabase/functions/dar-create-booking/index.ts`
+- Trust Engine behavior and test matrix: `docs/DAR_TRUST_ENGINE.md`
 
-\`\`\`bash
-git clone https://github.com/bbig50507-ctrl/bookish-succotash.git
-cd bookish-succotash
-npm install
-cp .env.local.example .env.local
-\`\`\`
+## Important: prototype, not production
 
-### إعداد Supabase
+The UI is not yet connected end-to-end to the booking Edge Function. Database migrations have not been applied to a Supabase project, and the Edge Function has not been deployed or execution-tested. Identity-provider integration and real payments are not enabled.
 
-1. اذهب إلى [Supabase.com](https://supabase.com)
-2. أنشئ مشروع جديد
-3. انسخ \`Project URL\` و \`Anon Key\`
-4. عدّل ملف \`.env.local\`:
+Use synthetic test data only. Never commit Supabase secrets or expose the service-role key in browser code. Do not collect real identity documents or biometric data at this stage.
 
-\`\`\`
-REACT_APP_SUPABASE_URL=your_project_url
-REACT_APP_SUPABASE_ANON_KEY=your_anon_key
-\`\`\`
+## Safe development boundary
 
-### إنشاء جداول Supabase
-
-\`\`\`sql
-CREATE TABLE payments (
-  id BIGINT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-  amount DECIMAL(10, 2) NOT NULL,
-  proof_image_url TEXT NOT NULL,
-  status TEXT DEFAULT 'pending',
-  created_at TIMESTAMP DEFAULT NOW(),
-  user_id UUID REFERENCES auth.users(id)
-);
-
-CREATE TABLE admins (
-  id BIGINT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-  user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id),
-  created_at TIMESTAMP DEFAULT NOW()
-);
-\`\`\`
-
-### تشغيل المشروع
-
-\`\`\`bash
-npm start
-\`\`\`
-
-يفتح على \`http://localhost:3000\`
-
-## 📱 الاستخدام
-
-**للعملاء:** التسجيل → إرسال الإثبات → الانتظار  
-**للمسؤولين:** المراجعة → الموافقة/الرفض
-
-## 🔒 الأمان
-
-✅ المفاتيح في \`.env.local\` فقط  
-✅ استخدم \`.gitignore\` لمنع الرفع  
-✅ دوّر المفاتيح دورياً
-
-## 📞 التواصل
-
-افتح Issue على GitHub للتواصل والدعم.
-
----
-
-**صُنع بـ ❤️ من قبل فريق التطوير**
+All current work is on the isolated `dar/isolated-mvp` branch. Keep `main` and production untouched. Applying migrations, deploying functions, enabling a real KYC provider, processing payments, or publishing the product requires explicit founder approval.
