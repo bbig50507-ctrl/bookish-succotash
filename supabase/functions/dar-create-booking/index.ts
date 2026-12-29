@@ -74,33 +74,31 @@ Deno.serve(async (req: Request) => {
   const now = new Date().toISOString();
 
   // Tenant must have a current verified identity because verification is required at booking.
-  const { data: tenantChecks, error: tenantError } = await admin
+  const { data: tenantCheck, error: tenantError } = await admin
     .from("dar_identity_checks")
     .select("id, status, expires_at")
     .eq("user_id", tenant.id)
-    .eq("status", "verified")
     .order("checked_at", { ascending: false })
-    .limit(5);
+    .limit(1)
+    .maybeSingle();
 
   if (tenantError) return reply(500, { error: "tenant_verification_lookup_failed" });
-  const tenantVerified = (tenantChecks ?? []).some(
-    (check) => !check.expires_at || new Date(check.expires_at).getTime() > Date.now(),
-  );
+  const tenantVerified = tenantCheck?.status === "verified" &&
+    (!tenantCheck.expires_at || new Date(tenantCheck.expires_at).getTime() > Date.now());
   if (!tenantVerified) return reply(403, { error: "tenant_identity_verification_required" });
 
   // Owner identity is required before the listing can be booked.
-  const { data: ownerChecks, error: ownerError } = await admin
+  const { data: ownerCheck, error: ownerError } = await admin
     .from("dar_identity_checks")
     .select("id, status, expires_at")
     .eq("user_id", payload.owner_user_id)
-    .eq("status", "verified")
     .order("checked_at", { ascending: false })
-    .limit(5);
+    .limit(1)
+    .maybeSingle();
 
   if (ownerError) return reply(500, { error: "owner_verification_lookup_failed" });
-  const ownerVerified = (ownerChecks ?? []).some(
-    (check) => !check.expires_at || new Date(check.expires_at).getTime() > Date.now(),
-  );
+  const ownerVerified = ownerCheck?.status === "verified" &&
+    (!ownerCheck.expires_at || new Date(ownerCheck.expires_at).getTime() > Date.now());
   if (!ownerVerified) return reply(403, { error: "owner_identity_not_verified" });
 
   // Property authority is separate from personal identity. Require a verified
