@@ -119,3 +119,15 @@ Requirements:
 3. Claude review worker and central orchestrator are separate roles. Keep the worker narrowly scoped to structured review; the orchestrator coordinates but does not bypass human approval.
 4. WASL paper-trading data must remain isolated from Dar marketplace/customer/payment data.
 5. Keep separate secrets, service identities, audit logs, and environments for development, staging, and production.
+
+## 3A. Firebase adapter and deployment workflow — source verified
+
+Additional source inspection found `src/firebase.js`, which conditionally initializes the Firebase SDK only when required Vite environment values exist. It exposes Auth, Firestore, and Functions helpers and initializes App Check when the site key is configured. No environment values were exposed or retrieved.
+
+The repository contains `.github/workflows/deploy.yml`:
+- Verification runs on pushes to `main` and manual dispatch.
+- Verification runs npm install, lint, functions lint, and build steps.
+- The deploy job runs only when repository variable `FIREBASE_DEPLOY_ENABLED` equals `true`.
+- The deploy job checks required Firebase configuration and service-account secrets, then deploys Hosting, Functions, Firestore rules, and Storage rules.
+
+Status: source and deployment gate are verified. The gate value, secrets, run history, and actual Firebase deployment remain unverified.
