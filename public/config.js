@@ -7,12 +7,6 @@ const CONFIG = {
     timeout: 5000,
   },
 
-  // Supabase (if needed for direct access)
-  supabase: {
-    url: 'https://your-project-id.supabase.co',
-    anonKey: 'your-anon-key',
-  },
-
   // UI Configuration
   ui: {
     pollInterval: 3000, // ms

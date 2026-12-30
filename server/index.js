@@ -7,181 +7,171 @@ dotenv.config({ path: '../.env' });
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
 
-// Middleware
-app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:8000' }));
-app.use(express.json());
+if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+  throw new Error('SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY must be configured on the server.');
+}
 
-// Supabase Client
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+// Identity is verified with the publishable key. Protected requests use a separate
+// user-scoped client so Postgres RLS is enforced; no service-role key is used here.
+const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+});
 
-// Logging
-const log = (level, msg, data = '') => {
-  const timestamp = new Date().toISOString();
-  console.log(`[${timestamp}] [${level}] ${msg}`, data ? data : '');
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:8000')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error('Origin not allowed'));
+  },
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Authorization', 'Content-Type'],
+  credentials: false,
+  maxAge: 600,
+}));
+app.use(express.json({ limit: '20kb' }));
+
+const log = (level, message, details = '') => {
+  console.log(`[${new Date().toISOString()}] [${level}] ${message}`, details);
 };
 
-// ==================== ROUTES ====================
+// Validate every protected request against Supabase Auth. Never trust a user ID
+// supplied in a request body, query string, or URL as proof of identity.
+async function requireAuth(req, res, next) {
+  const authorization = req.get('authorization') || '';
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
+  if (!match) return res.status(401).json({ error: 'Authentication required' });
 
-// Health Check
-app.get('/health', (req, res) => {
+  try {
+    const { data, error } = await supabaseAuth.auth.getUser(match[1]);
+    if (error || !data?.user?.id) {
+      return res.status(401).json({ error: 'Invalid or expired session' });
+    }
+    req.authUser = data.user;
+    req.supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      global: { headers: { Authorization: `Bearer ${match[1]}` } },
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    return next();
+  } catch (error) {
+    log('WARN', 'Authentication verification failed', error.message);
+    return res.status(401).json({ error: 'Invalid or expired session' });
+  }
+}
+
+app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// POST /api/bookings - Create a new booking
-app.post('/api/bookings', async (req, res) => {
+// Create a pending booking for the authenticated user.
+// This endpoint does not charge money or confirm availability.
+app.post('/api/bookings', requireAuth, async (req, res) => {
   try {
-    const { property_ref, check_in, check_out, guest_count, customer_note, user_id } = req.body;
-
-    // Validation
-    if (!property_ref || !check_in || !check_out) {
-      return res.status(400).json({
-        error: 'Missing required fields: property_ref, check_in, check_out',
-      });
+    const { property_ref, check_in, check_out, guest_count, customer_note } = req.body || {};
+    if (typeof property_ref !== 'string' || !property_ref.trim() ||
+        typeof check_in !== 'string' || typeof check_out !== 'string') {
+      return res.status(400).json({ error: 'Invalid booking details' });
     }
 
-    const checkInDate = new Date(check_in);
-    const checkOutDate = new Date(check_out);
-    if (checkOutDate <= checkInDate) {
-      return res.status(400).json({
-        error: 'check_out must be after check_in',
-      });
+    const checkInDate = new Date(`${check_in}T00:00:00Z`);
+    const checkOutDate = new Date(`${check_out}T00:00:00Z`);
+    if (Number.isNaN(checkInDate.getTime()) || Number.isNaN(checkOutDate.getTime()) ||
+        checkInDate.toISOString().slice(0, 10) !== check_in ||
+        checkOutDate.toISOString().slice(0, 10) !== check_out ||
+        checkOutDate <= checkInDate) {
+      return res.status(400).json({ error: 'Invalid booking dates' });
     }
 
-    if (guest_count && guest_count <= 0) {
-      return res.status(400).json({
-        error: 'guest_count must be positive',
-      });
+    if (!Number.isInteger(guest_count) || guest_count < 1 || guest_count > 100) {
+      return res.status(400).json({ error: 'Invalid guest count' });
+    }
+    if (customer_note !== undefined &&
+        (typeof customer_note !== 'string' || customer_note.length > 1000)) {
+      return res.status(400).json({ error: 'Invalid customer note' });
     }
 
-    // For demo: use a hardcoded user_id or accept from request
-    const userId = user_id || '550e8400-e29b-41d4-a716-446655440000';
-
-    const { data, error } = await supabase
+    const { data, error } = await req.supabase
       .from('bookings')
-      .insert([
-        {
-          user_id: userId,
-          property_ref,
-          check_in,
-          check_out,
-          guest_count: guest_count || null,
-          customer_note: customer_note || null,
-          status: 'pending_review',
-        },
-      ])
-      .select();
-
-    if (error) {
-      log('ERROR', 'Failed to create booking', error.message);
-      return res.status(400).json({ error: error.message });
-    }
-
-    log('INFO', 'Booking created', `ID: ${data[0].id}`);
-    res.json({
-      message: 'Booking created successfully',
-      booking: data[0],
-    });
-  } catch (err) {
-    log('ERROR', 'POST /api/bookings', err.message);
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// GET /api/bookings/:id - Get booking status
-app.get('/api/bookings/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    const { data: booking, error: bookingError } = await supabase
-      .from('bookings')
-      .select('*')
-      .eq('id', id)
+      .insert([{
+        guest_id: req.authUser.id,
+        property_ref: property_ref.trim(),
+        check_in,
+        check_out,
+        guest_count,
+        customer_note: customer_note?.trim() || null,
+        status: 'pending_review',
+      }])
+      .select('id, guest_id, property_ref, check_in, check_out, guest_count, status, created_at')
       .single();
 
-    if (bookingError) {
-      return res.status(404).json({ error: 'Booking not found' });
+    if (error) {
+      log('ERROR', 'Booking insert failed', error.message);
+      return res.status(400).json({ error: 'Unable to create booking' });
     }
 
-    // Get associated task
-    const { data: tasks } = await supabase
-      .from('tasks')
-      .select('*')
-      .eq('booking_id', id);
-
-    const task = tasks && tasks.length > 0 ? tasks[0] : null;
-
-    // Get task result if completed
-    let taskResult = null;
-    if (task) {
-      const { data: result } = await supabase
-        .from('task_results')
-        .select('*')
-        .eq('task_id', task.id)
-        .single();
-      taskResult = result;
-    }
-
-    res.json({
-      booking,
-      task,
-      result: taskResult,
+    return res.status(201).json({
+      message: 'Booking request created; availability and payment are not confirmed.',
+      booking: data,
     });
-  } catch (err) {
-    log('ERROR', 'GET /api/bookings/:id', err.message);
-    res.status(500).json({ error: err.message });
+  } catch (error) {
+    log('ERROR', 'POST /api/bookings failed', error.message);
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-// GET /api/tasks/:id/events - Get task event history
-app.get('/api/tasks/:id/events', async (req, res) => {
+// A user can only retrieve their own booking.
+app.get('/api/bookings/:id', requireAuth, async (req, res) => {
   try {
-    const { id } = req.params;
-
-    const { data, error } = await supabase
-      .from('task_events')
-      .select('*')
-      .eq('task_id', id)
-      .order('created_at', { ascending: false });
+    const { data, error } = await req.supabase
+      .from('bookings')
+      .select('id, guest_id, property_ref, check_in, check_out, guest_count, status, created_at')
+      .eq('id', req.params.id)
+      .eq('guest_id', req.authUser.id)
+      .maybeSingle();
 
     if (error) {
-      return res.status(400).json({ error: error.message });
+      log('ERROR', 'Booking lookup failed', error.message);
+      return res.status(500).json({ error: 'Unable to retrieve booking' });
     }
-
-    res.json({ events: data });
-  } catch (err) {
-    log('ERROR', 'GET /api/tasks/:id/events', err.message);
-    res.status(500).json({ error: err.message });
+    if (!data) return res.status(404).json({ error: 'Booking not found' });
+    return res.json({ booking: data });
+  } catch (error) {
+    log('ERROR', 'GET /api/bookings/:id failed', error.message);
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-// GET /api/debug/tasks - List all tasks (debug only)
-app.get('/api/debug/tasks', async (req, res) => {
-  try {
-    const { data, error } = await supabase
-      .from('tasks')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(20);
-
-    if (error) {
-      return res.status(400).json({ error: error.message });
-    }
-
-    res.json({ tasks: data });
-  } catch (err) {
-    log('ERROR', 'GET /api/debug/tasks', err.message);
-    res.status(500).json({ error: err.message });
-  }
+// Task/event endpoints are intentionally disabled until ownership rules and
+// the underlying schema have been reviewed. Do not expose debug task listings.
+app.all(['/api/tasks/:id/events', '/api/debug/tasks'], (_req, res) => {
+  res.status(404).json({ error: 'Not found' });
 });
 
-// ==================== SERVER START ====================
+app.use((error, _req, res, _next) => {
+  if (error?.message === 'Origin not allowed') {
+    return res.status(403).json({ error: 'Origin not allowed' });
+  }
+  if (error instanceof SyntaxError && 'body' in error) {
+    return res.status(400).json({ error: 'Invalid JSON body' });
+  }
+  log('ERROR', 'Unhandled request error', error?.message || 'Unknown error');
+  return res.status(500).json({ error: 'Internal server error' });
+});
 
 app.listen(PORT, () => {
-  log('INFO', `Server running on http://localhost:${PORT}`);
-  log('INFO', `Frontend URL: ${process.env.FRONTEND_URL}`);
-  log('INFO', `Supabase URL: ${process.env.SUPABASE_URL}`);
+  log('INFO', `Server listening on port ${PORT}`);
 });

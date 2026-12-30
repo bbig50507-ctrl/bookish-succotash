@@ -1,0 +1,127 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsProperty(propertyId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/properties/$(propertyId)).data.owner_id
+          == request.auth.uid;
+    }
+
+    match /profiles/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'user_id', 'email', 'display_name', 'created_at', 'updated_at'
+        ])
+        && request.resource.data.user_id == userId
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.display_name is string
+        && request.resource.data.display_name.size() <= 120
+        && request.resource.data.created_at == request.time
+        && request.resource.data.updated_at == request.time;
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['email', 'display_name', 'updated_at'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.display_name is string
+        && request.resource.data.display_name.size() <= 120
+        && request.resource.data.updated_at == request.time;
+      allow delete: if false;
+    }
+
+    match /properties/{propertyId} {
+      allow read: if resource.data.status == 'published'
+        || (signedIn() && resource.data.owner_id == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'owner_id', 'title', 'location', 'type', 'tags', 'guests',
+          'beds', 'baths', 'price', 'currency', 'rating', 'image', 'label', 'description',
+          'status', 'created_at', 'updated_at'
+        ])
+        && request.resource.data.owner_id == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3
+        && request.resource.data.title.size() <= 160
+        && request.resource.data.location is string
+        && request.resource.data.type is string
+        && request.resource.data.tags is list
+        && request.resource.data.guests is int
+        && request.resource.data.guests >= 1
+        && request.resource.data.guests <= 100
+        && request.resource.data.price is number
+        && request.resource.data.price >= 0
+        && request.resource.data.status in ['draft', 'published', 'paused', 'archived']
+        && request.resource.data.status == 'draft'
+        && request.resource.data.created_at == request.time
+        && request.resource.data.updated_at == request.time;
+      allow update: if signedIn()
+        && resource.data.owner_id == request.auth.uid
+        && request.resource.data.owner_id == resource.data.owner_id
+        && request.resource.data.created_at == resource.data.created_at
+        && request.resource.data.updated_at == request.time
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            'title', 'location', 'type', 'tags', 'guests', 'beds', 'baths',
+            'price', 'currency', 'rating', 'image', 'label', 'description',
+            'status', 'updated_at'
+          ]);
+      allow delete: if signedIn()
+        && resource.data.owner_id == request.auth.uid
+        && resource.data.status == 'draft';
+    }
+
+    match /bookings/{bookingId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'guest_id', 'property_ref', 'check_in', 'check_out',
+          'guest_count', 'customer_note', 'status', 'created_at', 'updated_at'
+        ])
+        && request.resource.data.guest_id == request.auth.uid
+        && request.resource.data.property_ref is string
+        && request.resource.data.check_in is string
+        && request.resource.data.check_out is string
+        && request.resource.data.check_in.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.check_out.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.check_out > request.resource.data.check_in
+        && request.resource.data.guest_count is int
+        && request.resource.data.guest_count >= 1
+        && (request.resource.data.customer_note is string
+          && request.resource.data.customer_note.size() <= 1000
+          || request.resource.data.customer_note == null)
+        && request.resource.data.status == 'pending_review'
+        && request.resource.data.created_at == request.time
+        && request.resource.data.updated_at == request.time
+        && get(/databases/$(database)/documents/properties/$(request.resource.data.property_ref)).data.status
+          == 'published'
+        && get(/databases/$(database)/documents/properties/$(request.resource.data.property_ref)).data.guests
+          >= request.resource.data.guest_count;
+      allow read: if signedIn()
+        && (resource.data.guest_id == request.auth.uid || ownsProperty(resource.data.property_ref));
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'owner_response_note', 'updated_at'])
+        && request.resource.data.updated_at == request.time
+        && (
+          (resource.data.guest_id == request.auth.uid
+            && resource.data.status in ['pending_review', 'accepted']
+            && request.resource.data.status == 'cancelled'
+            && request.resource.data.owner_response_note == resource.data.get('owner_response_note', null))
+          || (ownsProperty(resource.data.property_ref)
+            && ((resource.data.status == 'pending_review'
+                && request.resource.data.status in ['accepted', 'rejected'])
+              || (resource.data.status == 'accepted'
+                && request.resource.data.status == 'completed'))
+            && (request.resource.data.owner_response_note is string
+              && request.resource.data.owner_response_note.size() <= 1000
+              || request.resource.data.owner_response_note == null))
+        );
+      allow delete: if false;
+    }
+  }
+}
