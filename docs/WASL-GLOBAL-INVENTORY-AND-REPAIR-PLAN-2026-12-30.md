@@ -107,3 +107,33 @@ Create a machine-readable file inventory and a route/schema/workflow cross-refer
 ## Safety boundary
 
 This report does not authorize a production connection, database read/write, migration, deployment, publication, merge to main, payment, transfer, secret rotation or permission change. Each requires separate explicit approval after the exact target, diff, credentials scope and side effects are shown.
+
+
+## Branch inventory snapshot
+
+The GitHub branches endpoint returned 20 branches, including main and the current lab branch. Recursive Git tree inspection completed for all 20 branch heads; none of the returned trees was truncated.
+
+| Branch | Tracked tree entries |
+|---|---:|
+| agent-platform-foundation | 64 |
+| automation/dar-safe-development-pipeline | 52 |
+| copilot/update-local-development-docs | 84 |
+| copilot-plans | 57 |
+| crispy-giggle | 84 |
+| dar/isolated-mvp | 82 |
+| feat/dar-commercial-foundation | 49 |
+| feat/dar-listing-fees-foundation | 52 |
+| feat/full-stack-booking-ui | 28 |
+| feat/github-pages-deploy | 29 |
+| feat/supabase-claude-worker-setup | 27 |
+| feature/arabic-stays-prototype | 22 |
+| integration/wasl-dar-unified-platform | 82 |
+| main | 85 |
+| miniature-guacamole | 59 |
+| refactored-chainsaw | 87 |
+| supabase-claude-integration | 87 |
+| v0/bbig50507-4842-d48ed400 | 8 |
+| vercel/install-vercel-speed-insights-twgd8k | 84 |
+| wasl-ai-orchestrator-lab-20261230 | 87 |
+
+The union of paths observed across these branch trees contains 113 distinct file paths. Tree entry counts include directories as well as files; they are not counts of source files alone. This is a structural inventory, not a semantic merge-readiness assessment. No branch was merged, rebased, deleted, or modified as part of this scan. Next compare branch commits and high-value files by domain to identify reusable work, conflicting implementations, and abandoned prototypes.
