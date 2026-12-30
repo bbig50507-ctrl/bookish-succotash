@@ -1,17 +1,70 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102b49"><title>Lina Tech | WASL</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#091522">
+<meta name="description" content="Lina Tech — مساحة المساعدة التقنية لمشروع WASL">
+<title>Lina Tech | WASL</title>
 <style>
-:root{color-scheme:dark;--bg:#071526;--panel:#102640;--line:#244666;--blue:#59baff;--gold:#e8c77c;--muted:#a9bfd2}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173b61 0,transparent 35%),var(--bg);color:#eef6ff;font:16px system-ui,"Segoe UI",sans-serif;min-height:100vh}.wrap{max-width:900px;margin:auto;padding:24px}.top{display:flex;align-items:center;gap:16px;border:1px solid var(--line);background:#0c2037dd;padding:18px;border-radius:22px}.avatar{width:68px;height:68px;border-radius:20px;background:linear-gradient(145deg,#4ba9ef,#172f52);display:grid;place-items:center;font-size:32px;border:1px solid #75caff}.sub{color:var(--muted);font-size:13px}.status{margin-inline-start:auto;border:1px solid #997d45;color:var(--gold);padding:6px 10px;border-radius:99px;font-size:12px}.grid{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-top:16px}.panel{background:#0d2035;border:1px solid var(--line);border-radius:20px;padding:18px}.panel h2{font-size:17px;margin:0 0 12px}.pill{display:inline-block;background:#163653;color:#bfe3ff;padding:6px 9px;border-radius:9px;margin:3px;font-size:12px}.chat{display:flex;flex-direction:column;min-height:430px}.messages{flex:1;display:flex;flex-direction:column;gap:10px}.msg{padding:12px 14px;border-radius:14px;max-width:90%;line-height:1.7}.lina{background:#153451;align-self:flex-start}.user{background:#1b4263;align-self:flex-end}.composer{display:flex;gap:8px;margin-top:16px}.composer input{min-width:0;flex:1;background:#08192a;border:1px solid var(--line);border-radius:12px;padding:13px;color:white}.composer button{background:var(--blue);color:#041323;border:0;border-radius:12px;padding:0 18px;font-weight:700}.note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px}@media(max-width:650px){.grid{grid-template-columns:1fr}.status{display:none}.wrap{padding:14px}.chat{min-height:390px}}
-</style></head>
-<body><main class="wrap">
-<header class="top"><div class="avatar" aria-hidden="true">L</div><div><h1 style="margin:0;font-size:22px">Lina Tech</h1><div class="sub">WASL AI Development Partner · واجهة تجريبية</div></div><span class="status">نموذج محلي — غير متصلة</span></header>
-<div class="grid"><aside class="panel"><h2>مجالات العمل</h2><span class="pill">GitHub</span><span class="pill">Supabase</span><span class="pill">React</span><span class="pill">Firebase</span><span class="pill">أمن التطبيقات</span><h2 style="margin-top:20px">حدود الصلاحيات</h2><p class="note">قراءة وتصميم فقط في هذه المرحلة. لا نشر، لا دمج، لا كتابة قواعد بيانات، ولا معاملات مالية.</p><h2 style="margin-top:20px">حالة التكامل</h2><p class="note">GitHub: وثائق التأسيس على فرع معزول.<br>Supabase: لا يوجد مشروع ظاهر في الاتصال الحالي.<br>نموذج الذكاء: غير مربوط بعد.</p></aside>
-<section class="panel chat"><h2>محادثة Lina</h2><div class="messages" id="messages"><div class="msg lina">مرحباً! أنا لينا، واجهة مساعدة WASL. أستطيع في هذا النموذج استقبال طلبك وعرض حدود المرحلة. لم يتم ربط نموذج ذكاء أو أدوات تنفيذ بعد.</div></div><form class="composer" id="form"><input id="prompt" maxlength="1000" placeholder="اكتب مهمة أو سؤالاً..." autocomplete="off" required><button>إرسال</button></form><p class="note">تنبيه: هذه واجهة أولية تعمل محلياً في المتصفح، ولا ترسل رسائلك إلى خادم أو نموذج ذكاء اصطناعي.</p></section></div></main>
+:root{color-scheme:dark;--bg:#08131f;--surface:#101f2e;--surface2:#14283a;--line:#294052;--gold:#d9bd82;--gold2:#f0dba9;--ink:#f4f1e9;--muted:#9aabba;--blue:#8bc8df}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 82% -10%,#25415a 0,transparent 42%),radial-gradient(ellipse at 0 100%,#172b3c 0,transparent 35%),var(--bg)}
+button,input{font:inherit}
+.shell{max-width:1120px;margin:auto;padding:24px 20px 36px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 2px 20px;border-bottom:1px solid #ffffff12}
+.brand{display:flex;align-items:center;gap:11px}.brandmark{width:42px;height:42px;border:1px solid #bda57488;border-radius:14px;display:grid;place-items:center;color:var(--gold2);font-family:Georgia,serif;font-size:23px;background:linear-gradient(145deg,#26394a,#101c29);box-shadow:inset 0 0 18px #d9bd8214}
+.brandname{font-weight:700;letter-spacing:.3px}.brandname small{display:block;color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.6px}
+.navstate{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;border:1px solid var(--line);border-radius:99px;padding:7px 12px}.dot{width:7px;height:7px;border-radius:50%;background:#d7aa64;box-shadow:0 0 10px #d7aa6480}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:30px 4px 24px}.intro{max-width:660px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:700}.hero h1{font-size:clamp(28px,5vw,43px);line-height:1.2;margin:8px 0 10px;letter-spacing:-.8px}.hero h1 span{color:var(--gold2)}.hero p{margin:0;color:#b1c0cc;max-width:580px}.seal{flex:0 0 104px;width:104px;height:104px;border-radius:50%;border:1px solid #cdb47b88;display:grid;place-items:center;background:radial-gradient(circle,#25394a,#101d2a 70%);box-shadow:0 0 45px #d9bd8210,inset 0 0 25px #d9bd8210}.seal span{font:italic 46px Georgia,serif;color:var(--gold2)}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr);gap:16px;align-items:stretch}
+.panel{background:linear-gradient(145deg,#142638ed,#0e1c2a);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px #0002}
+.chat{padding:20px;display:flex;flex-direction:column;min-height:510px}.chathead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:15px;border-bottom:1px solid #ffffff12}.chatidentity{display:flex;align-items:center;gap:10px}.miniavatar{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#d7c08d,#6b7e89);color:#14202a;font:italic 23px Georgia,serif}.chatidentity strong{display:block}.chatidentity small{color:var(--muted);font-size:11px}.tag{font-size:10px;color:var(--gold2);border:1px solid #b99c6255;padding:5px 9px;border-radius:99px}
+.messages{display:flex;flex-direction:column;gap:12px;padding:20px 0;flex:1;overflow-wrap:anywhere}.msg{max-width:90%;padding:12px 15px;border-radius:15px;line-height:1.8;white-space:pre-wrap}.lina{align-self:flex-start;background:#1a3042;border:1px solid #2d485b;border-top-right-radius:5px}.user{align-self:flex-end;background:#263d50;border:1px solid #486075;border-top-left-radius:5px}.msglabel{display:block;color:var(--gold);font-size:10px;margin-bottom:3px}
+.suggestions{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 13px}.suggestion{border:1px solid #3a5263;background:#14283a;color:#c5d4de;border-radius:99px;padding:6px 10px;font-size:11px;cursor:pointer}.suggestion:hover{border-color:var(--gold);color:var(--gold2)}
+.composer{display:flex;gap:9px;padding-top:13px;border-top:1px solid #ffffff12}.composer input{min-width:0;flex:1;background:#091725;border:1px solid #33495b;border-radius:12px;padding:12px 14px;color:var(--ink);outline:none}.composer input:focus{border-color:var(--gold)}.composer button{border:0;border-radius:12px;padding:0 19px;background:linear-gradient(135deg,#ead6a6,#b89b63);color:#17202a;font-weight:750;cursor:pointer}.composer button:hover{filter:brightness(1.08)}
+.side{padding:19px;display:flex;flex-direction:column;gap:17px}.side h2{font-size:15px;margin:0 0 10px}.capabilities{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cap{background:#1a2d3e;border:1px solid #2c4355;border-radius:12px;padding:10px;color:#d9e2e8;font-size:12px}.cap b{display:block;color:var(--gold2);font-size:17px;font-weight:500;margin-bottom:2px}.rule{height:1px;background:#ffffff12}.statusrow{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c1cdd5;font-size:12px;padding:7px 0}.statusrow span:last-child{color:var(--gold2)}.safety{border:1px solid #92794c55;background:#302a1f66;border-radius:13px;padding:12px;color:#d8c9a9;font-size:11px;line-height:1.8}.foot{text-align:center;color:#748796;font-size:10px;padding:17px 0 0}
+@media(max-width:720px){.shell{padding:15px 12px 25px}.hero{padding:23px 3px 18px}.seal{width:70px;height:70px;flex-basis:70px}.seal span{font-size:34px}.layout{grid-template-columns:1fr}.chat{min-height:470px;padding:15px}.side{order:2}.navstate{font-size:10px}.hero p{font-size:13px}.msg{max-width:96%}}
+@media(max-width:390px){.seal{display:none}.composer button{padding:0 13px}.tag{display:none}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="nav">
+  <div class="brand"><div class="brandmark" aria-hidden="true">L</div><div class="brandname">WASL <small>INTELLIGENCE STUDIO</small></div></div>
+  <div class="navstate"><i class="dot"></i> واجهة تجريبية غير متصلة</div>
+</header>
+<section class="hero">
+  <div class="intro"><div class="eyebrow">YOUR TECHNICAL PARTNER</div><h1>مرحباً، أنا <span>Lina Tech</span></h1><p>مساحة عملك التقنية لتنظيم مهام WASL، فهم الكود، مراجعة الأنظمة، وتحويل الأفكار إلى خطوات تنفيذ واضحة وآمنة.</p></div>
+  <div class="seal" aria-label="Lina Tech"><span>L</span></div>
+</section>
+<div class="layout">
+  <section class="panel chat" aria-label="محادثة لينا">
+    <div class="chathead"><div class="chatidentity"><div class="miniavatar">L</div><div><strong>محادثة Lina</strong><small>مساعدة تطوير WASL</small></div></div><span class="tag">LOCAL DEMO</span></div>
+    <div class="messages" id="messages" aria-live="polite"><div class="msg lina"><span class="msglabel">LINA TECH</span>أهلاً بك! أنا لينا، مساعدة WASL التقنية. نقدر نبدأ بتنظيم المهام ومراجعة بنية المشروع. ملاحظة: هذه الواجهة لم تُربط بعد بمحرك ذكاء اصطناعي، لذلك لن أدّعي تنفيذ أي مهمة من داخلها.</div></div>
+    <div class="suggestions" aria-label="أمثلة للطلبات">
+      <button class="suggestion" type="button" data-prompt="راجعي بنية مشروع WASL وحددي الأولويات">مراجعة بنية WASL</button>
+      <button class="suggestion" type="button" data-prompt="ضعي خطة آمنة لربط GitHub">خطة ربط GitHub</button>
+      <button class="suggestion" type="button" data-prompt="ما الذي نحتاجه لتجهيز ذاكرة المهام؟">ذاكرة المهام</button>
+    </div>
+    <form class="composer" id="form"><input id="prompt" maxlength="1000" placeholder="اكتب رسالتك إلى لينا..." autocomplete="off" aria-label="رسالتك" required><button type="submit">إرسال</button></form>
+  </section>
+  <aside class="panel side">
+    <section><h2>مساحات خبرة لينا</h2><div class="capabilities"><div class="cap"><b>⌘</b>هندسة البرمجيات</div><div class="cap"><b>◇</b>قواعد البيانات</div><div class="cap"><b>↗</b>GitHub والتطوير</div><div class="cap"><b>⌁</b>الأمن والاختبار</div></div></section>
+    <div class="rule"></div>
+    <section><h2>حالة الربط</h2><div class="statusrow"><span>واجهة المحادثة</span><span>جاهزة تجريبياً</span></div><div class="statusrow"><span>GitHub</span><span>غير مربوط داخل الواجهة</span></div><div class="statusrow"><span>Supabase</span><span>بانتظار المشروع</span></div><div class="statusrow"><span>محرك الذكاء الاصطناعي</span><span>غير مربوط</span></div></section>
+    <div class="rule"></div>
+    <section><h2>حماية المشروع</h2><div class="safety">لا نشر تلقائي، لا دمج إلى main، لا تغييرات على قواعد الإنتاج، ولا مدفوعات أو تحويلات مالية. أي إجراء حساس يحتاج موافقة صريحة من مالك المشروع.</div></section>
+  </aside>
+</div>
+<footer class="foot">WASL · LINA TECH · DEVELOPMENT PREVIEW</footer>
+</main>
 <script>
 const form=document.getElementById('form'),input=document.getElementById('prompt'),messages=document.getElementById('messages');
-form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;const u=document.createElement('div');u.className='msg user';u.textContent=value;messages.append(u);const a=document.createElement('div');a.className='msg lina';a.textContent='وصلت رسالتك إلى نموذج الواجهة التجريبي. لم تُرسل إلى وكيلة ذكاء حقيقية بعد. يلزم ربط خدمة خلفية آمنة ومصادقة المالك قبل تفعيل التخطيط أو أدوات GitHub وSupabase.';messages.append(a);input.value='';messages.scrollTop=messages.scrollHeight;});
-</script></body></html>
+function addMessage(kind,label,value){const node=document.createElement('div');node.className='msg '+kind;const cap=document.createElement('span');cap.className='msglabel';cap.textContent=label;node.append(cap,document.createTextNode(value));messages.append(node);messages.scrollTop=messages.scrollHeight}
+function submitMessage(value){const clean=value.trim();if(!clean)return;addMessage('user','أنت',clean);addMessage('lina','LINA TECH','وصلت رسالتك إلى نموذج الواجهة فقط. لم تُرسل إلى خادم أو نموذج ذكاء اصطناعي، ولم يتم تنفيذ أي إجراء. عند ربط الخلفية الآمنة ستتمكن لينا من تحليل المهمة واقتراح خطة ومراجعتها قبل طلب الموافقة على التنفيذ.');input.value='';input.focus()}
+form.addEventListener('submit',event=>{event.preventDefault();submitMessage(input.value)});
+document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{input.value=button.dataset.prompt;input.focus()}));
+</script>
+</body>
+</html>
